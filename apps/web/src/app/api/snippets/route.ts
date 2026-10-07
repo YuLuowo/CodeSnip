@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { connectDB, Snippet, ISnippet, Follow } from "@codesnip/db";
 import mongoose, { FilterQuery, PipelineStage } from "mongoose";
 import { createEmbedding } from "@/lib/embedding";
+import { computeSnippetContentHash } from "@/lib/snippet-content-hash";
 import { tagKeys } from "@/configs/maps";
 
 export async function GET(request: Request) {
@@ -227,16 +228,27 @@ export async function POST(req: Request) {
                 Code: ${code.slice(0, 1000)}`;
 
         const embedding: number[] = await createEmbedding(embeddingText);
+        const filteredTags = tags.filter((tag: string) => tagKeys.includes(tag as (typeof tagKeys)[number]));
+        const contentHash = computeSnippetContentHash({
+            title,
+            desc,
+            language: language.toLowerCase(),
+            tags: filteredTags,
+            code,
+            isAiDoc,
+            aiDocType,
+        });
 
         const newSnippet = await Snippet.create({
             title,
             desc,
             language: language.toLowerCase(),
             code,
-            tags: tags.filter((tag: string) => tagKeys.includes(tag as (typeof tagKeys)[number])),
+            tags: filteredTags,
             isPublic,
             author: session.user.id,
             embedding: embedding,
+            contentHash,
             isAiDoc,
             aiDocType
         });

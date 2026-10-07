@@ -14,3 +14,6 @@ export type { IUserProfile } from "./models/UserProfile";
 
 export { default as Comment } from "./models/Comment";
 export type { IComment } from "./models/Comment";
+
+export { default as SnippetQuery } from "./models/SnippetQuery";
+export type { ISnippetQuery } from "./models/SnippetQuery";

@@ -348,7 +348,9 @@
     "no_snip": "No snippets found",
     "for": "for",
     "in": "in",
-    "with_tags": "with tags"
+    "with_tags": "with tags",
+    "prev": "Prev",
+    "next": "Next"
   },
   "FavoriteSnippet": {
     "title": "My Favorites",

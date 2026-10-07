@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import SnippetFilter from "@/components/custom/snippet/filter";
 import { useSession } from "next-auth/react";
-import { Spinner } from "@/components/ui/spinner";
 import { getLanguageLabel } from "@/configs/maps";
 import { FolderCode, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,7 +24,6 @@ import SnippetCardSkeleton from "@/components/custom/snippet/card-skeleton";
 export function MySnippet() {
     const {data: session} = useSession();
     const [snippets, setSnippets] = useState<ISnippetClient[]>([]);
-    const [filteredSnippets, setFilteredSnippets] = useState<ISnippetClient[]>([]);
     const [loading, setLoading] = useState(true);
     const [filters, setFilters] = useState({
         title: "",
@@ -33,26 +31,56 @@ export function MySnippet() {
         tags: [] as string[],
     });
 
-    const [fetched, setFetched] = useState(false);
+    const [pagination, setPagination] = useState({
+        page: 1,
+        totalPages: 1,
+    });
+
+    const t = useTranslations("MySnippets");
+    const tTags = useTranslations("SnippetTags");
+
+    const handleSearch = (newFilters: typeof filters) => {
+        setFilters(newFilters);
+        setPagination((prev) => ({ ...prev, page: 1 }));
+    };
+
+    const changePage = (page: number) => {
+        setPagination((prev) => ({ ...prev, page }));
+    };
+
     useEffect(() => {
         const fetchSnippets = async () => {
-            if (!session?.user?.id || fetched) return;
+            if (!session?.user?.id) return;
 
-            setFetched(true);
             setLoading(true);
 
             try {
-                const res = await fetch(`/api/snippets?scope=${session.user.id}`);
+                const params = new URLSearchParams();
+                params.set("scope", "me");
+                params.set("page", String(pagination.page));
+
+                if (filters.title.trim()) {
+                    params.set("q", filters.title.trim());
+                }
+
+                if (filters.language) {
+                    params.set("language", filters.language);
+                }
+
+                filters.tags.forEach((tag) => params.append("tag", tag));
+
+                const res = await fetch(`/api/snippets?${params.toString()}`);
                 if (!res.ok) throw new Error("Failed to fetch snippets");
 
                 const data = await res.json();
 
-                const mySnippets = data.data.filter(
-                    (snippet: ISnippetClient) => snippet.author?._id.toString() === session.user.id
-                );
+                if (data.pagination.totalPages > 0 && data.pagination.page > data.pagination.totalPages) {
+                    setPagination((prev) => ({ ...prev, page: data.pagination.totalPages }));
+                    return;
+                }
 
-                setSnippets(mySnippets);
-                setFilteredSnippets(mySnippets);
+                setSnippets(data.data);
+                setPagination(data.pagination);
             } catch (err) {
                 console.error(err);
             } finally {
@@ -61,31 +89,7 @@ export function MySnippet() {
         };
 
         fetchSnippets();
-    }, [session, fetched]);
-
-    const t = useTranslations("MySnippets");
-    const tTags = useTranslations("SnippetTags");
-
-    const handleSearch = async (newFilters: typeof filters) => {
-        setLoading(true);
-        setFilters(newFilters);
-
-        const filtered = snippets.filter((snippet) => {
-            const matchesTitle =
-                !newFilters.title ||
-                snippet.title.toLowerCase().includes(newFilters.title.toLowerCase());
-            const matchesLanguage =
-                !newFilters.language || snippet.language === newFilters.language;
-            const matchesTags =
-                newFilters.tags.length === 0 ||
-                newFilters.tags.every((tag) => snippet.tags.includes(tag));
-
-            return matchesTitle && matchesLanguage && matchesTags;
-        });
-
-        setFilteredSnippets(filtered);
-        setLoading(false);
-    };
+    }, [session, filters, pagination.page]);
 
     return (
         <section>
@@ -110,40 +114,66 @@ export function MySnippet() {
                         ))}
                     </div>
                 ) : snippets.length === 0 ? (
-                    <Empty>
-                        <EmptyHeader>
-                            <EmptyMedia variant="icon">
-                                <FolderCode/>
-                            </EmptyMedia>
-                            <EmptyTitle>{t("empty_snip.title")}</EmptyTitle>
-                            <EmptyDescription>
-                                {t("empty_snip.desc")}
-                            </EmptyDescription>
-                        </EmptyHeader>
-                        <EmptyContent>
-                            <Link href="/snippets/create">
-                                <Button size="sm" className="hover:cursor-pointer">{t("empty_snip.create")}</Button>
-                            </Link>
-                        </EmptyContent>
-                    </Empty>
-                ) : filteredSnippets.length === 0 ? (
-                    <p className="text-muted-foreground">
-                        {t("no_snip")}
-                        {filters.title && ` ${t("for")} "${filters.title}"`}
-                        {filters.language && ` ${t("in")} ${getLanguageLabel(filters.language)}`}
-                        {filters.tags.length > 0 &&
-                            ` ${t("with_tags")} ${filters.tags
-                                .map((tag) => tTags(`tags.${tag}`))
-                                .join(", ")}`
-                        }
-                        .
-                    </p>
+                    pagination.page > 1 ? (
+                        <p className="text-muted-foreground">
+                            {t("no_snip")}
+                            {filters.title && ` ${t("for")} "${filters.title}"`}
+                            {filters.language && ` ${t("in")} ${getLanguageLabel(filters.language)}`}
+                            {filters.tags.length > 0 &&
+                                ` ${t("with_tags")} ${filters.tags
+                                    .map((tag) => tTags(`tags.${tag}`))
+                                    .join(", ")}`
+                            }
+                            .
+                        </p>
+                    ) : (
+                        <Empty>
+                            <EmptyHeader>
+                                <EmptyMedia variant="icon">
+                                    <FolderCode/>
+                                </EmptyMedia>
+                                <EmptyTitle>{t("empty_snip.title")}</EmptyTitle>
+                                <EmptyDescription>
+                                    {t("empty_snip.desc")}
+                                </EmptyDescription>
+                            </EmptyHeader>
+                            <EmptyContent>
+                                <Link href="/snippets/create">
+                                    <Button size="sm" className="hover:cursor-pointer">{t("empty_snip.create")}</Button>
+                                </Link>
+                            </EmptyContent>
+                        </Empty>
+                    )
                 ) : (
-                    filteredSnippets.map((snippet) => {
-                        return (
-                            <SnippetCard key={String(snippet._id)} snippet={snippet} userId={session?.user?.id}></SnippetCard>
-                        );
-                    })
+                    <>
+                        {snippets.map((snippet) => {
+                            return (
+                                <SnippetCard key={String(snippet._id)} snippet={snippet} userId={session?.user?.id}></SnippetCard>
+                            );
+                        })}
+
+                        <div className="flex items-center justify-center gap-3 pt-6">
+                            <Button
+                                variant="outline"
+                                disabled={pagination.page <= 1}
+                                onClick={() => changePage(pagination.page - 1)}
+                            >
+                                {t("prev")}
+                            </Button>
+
+                            <span className="text-sm text-muted-foreground">
+                                {pagination.page} / {pagination.totalPages}
+                            </span>
+
+                            <Button
+                                variant="outline"
+                                disabled={pagination.page >= pagination.totalPages}
+                                onClick={() => changePage(pagination.page + 1)}
+                            >
+                                {t("next")}
+                            </Button>
+                        </div>
+                    </>
                 )}
             </div>
         </section>

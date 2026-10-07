@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { connectDB, Snippet } from "@codesnip/db";
+import { connectDB, Snippet, SnippetQuery } from "@codesnip/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { createEmbedding } from "@/lib/embedding";
+import { computeSnippetContentHash } from "@/lib/snippet-content-hash";
 
 export async function GET(_: Request, context: { params: Promise<{ id: string }> }) {
     try {
@@ -46,10 +47,19 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
             : `Title: ${title}\nDescription: ${desc}\nLanguage: ${snippet.language}\nTags: ${tags.join(", ")}\nCode: ${code.slice(0, 1000)}`;
 
         const embedding = await createEmbedding(embeddingText);
+        const contentHash = computeSnippetContentHash({
+            title,
+            desc,
+            language: snippet.language,
+            tags,
+            code,
+            isAiDoc,
+            aiDocType,
+        });
 
         const updated = await Snippet.findByIdAndUpdate(
             id,
-            { title, desc, code, tags, isPublic, isAiDoc, aiDocType, embedding },
+            { title, desc, code, tags, isPublic, isAiDoc, aiDocType, embedding, contentHash },
             { new: true }
         );
 
@@ -77,6 +87,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
         }
 
         await Snippet.findByIdAndDelete(id);
+        await SnippetQuery.deleteMany({ snippet: id });
         return NextResponse.json({ message: "Snippet deleted" }, { status: 200 });
     } catch (error) {
         console.error(error);

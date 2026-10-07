@@ -13,6 +13,7 @@ export interface ISnippet extends Document {
     likesCount: number;
     commentsCount: number;
     embedding: number[];
+    contentHash: string;
     isAiDoc: boolean;
     aiDocType: string;
     createdAt: Date;
@@ -31,6 +32,7 @@ const SnippetSchema = new Schema<ISnippet>({
     likesCount: { type: Number, default: 0 },
     commentsCount: { type: Number, default: 0 },
     embedding: { type: [Number], required: true },
+    contentHash: { type: String, default: "" },
     isAiDoc: { type: Boolean, default: false },
     aiDocType: { type: String, default: "" },
     createdAt: { type: Date, default: Date.now },

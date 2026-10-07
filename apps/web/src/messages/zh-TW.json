@@ -348,7 +348,9 @@
     "no_snip": "找不到片段",
     "for": "針對",
     "in": "在",
-    "with_tags": "包含標籤"
+    "with_tags": "包含標籤",
+    "prev": "前一頁",
+    "next": "下一頁"
   },
   "FavoriteSnippet": {
     "title": "我的收藏",

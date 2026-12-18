@@ -90,6 +90,10 @@ export function AssistantChat({ onResult }: AssistantChatProps) {
                 setMessages((prev) => [...prev, { sender: 'ai', content: t("login_required") }]);
                 return;
             }
+            if (res.status === 429) {
+                setMessages((prev) => [...prev, { sender: 'ai', content: t("rate_limited") }]);
+                return;
+            }
             if (!res.ok || !res.body) throw new Error("Failed to search");
 
             const reader = res.body.getReader();
@@ -169,7 +173,14 @@ export function AssistantChat({ onResult }: AssistantChatProps) {
 
     return (
         <div className="flex h-full flex-col gap-4 border rounded-sm p-3 sm:p-4">
-            <div className="font-semibold">{t("title")}</div>
+            <div className="flex items-center justify-between gap-2">
+                <div className="font-semibold">{t("title")}</div>
+                {!session && (
+                    <Badge variant="outline" className="text-xs font-normal">
+                        {t("guest_mode")}
+                    </Badge>
+                )}
+            </div>
 
             <div className="flex flex-1 flex-col gap-4 min-h-0">
                 <div className="flex-1 overflow-y-auto space-y-2">

@@ -8,6 +8,40 @@ import { generateAssistantReply } from "@/lib/gemini";
 const MAX_CODE_LENGTH = 900;
 const SEARCH_LIMIT = 5;
 const SEARCH_NUM_CANDIDATES = 150;
+const GUEST_RATE_LIMIT_MAX = 10;
+const GUEST_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const GUEST_RATE_LIMIT_MAX_ENTRIES = 1000;
+
+type RateLimitEntry = { count: number; resetAt: number };
+const guestRateLimits = new Map<string, RateLimitEntry>();
+
+function getClientIp(request: Request): string {
+    const forwarded = request.headers.get("x-forwarded-for");
+    if (forwarded) {
+        const first = forwarded.split(",")[0]?.trim();
+        if (first) return first;
+    }
+    return request.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+function isGuestRateLimited(ip: string): boolean {
+    const now = Date.now();
+    if (guestRateLimits.size > GUEST_RATE_LIMIT_MAX_ENTRIES) {
+        for (const [key, entry] of guestRateLimits.entries()) {
+            if (entry.resetAt <= now) guestRateLimits.delete(key);
+        }
+    }
+    const existing = guestRateLimits.get(ip);
+    if (!existing || existing.resetAt <= now) {
+        guestRateLimits.set(ip, { count: 1, resetAt: now + GUEST_RATE_LIMIT_WINDOW_MS });
+        return false;
+    }
+    if (existing.count >= GUEST_RATE_LIMIT_MAX) {
+        return true;
+    }
+    existing.count += 1;
+    return false;
+}
 
 type SupportedLocale = "en" | "zh-TW";
 
@@ -100,8 +134,8 @@ export async function POST(request: Request) {
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
 
-    if (!userId) {
-        return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
+    if (!userId && isGuestRateLimited(getClientIp(request))) {
+        return new Response(JSON.stringify({ message: "Too many requests" }), { status: 429 });
     }
 
     const normalizedLocale = normalizeLocale(locale);
@@ -115,11 +149,17 @@ export async function POST(request: Request) {
             try {
                 await connectDB();
 
-                const filter: FilterQuery<ISnippet> = {
-                    isAiDoc: true,
-                    aiDocType: "ai-context",
-                    $or: [{ isPublic: true }, { author: userId }],
-                };
+                const filter: FilterQuery<ISnippet> = userId
+                    ? {
+                        isAiDoc: true,
+                        aiDocType: "ai-context",
+                        $or: [{ isPublic: true }, { author: userId }],
+                    }
+                    : {
+                        isAiDoc: true,
+                        aiDocType: "ai-context",
+                        isPublic: true,
+                    };
 
                 send({ stage: "embedding" });
                 const queryEmbedding = await createEmbedding(query);

@@ -48,7 +48,7 @@ export default function CodeBlock({ code, language, fileName, maxHeight = "500px
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`relative overflow-hidden rounded-lg border bg-card shadow-sm ${className ?? ""}`}
+            className={`relative w-full min-w-0 max-w-full overflow-hidden rounded-lg border bg-card shadow-sm ${className ?? ""}`}
         >
             <div className="flex items-center justify-between gap-3 border-b bg-muted/40 px-3 py-2">
                 <div className="flex min-w-0 items-center gap-2">
@@ -100,6 +100,7 @@ export default function CodeBlock({ code, language, fileName, maxHeight = "500px
                     padding: "1rem",
                     background: "transparent",
                     maxHeight,
+                    maxWidth: "100%",
                     overflow: "auto",
                 }}
             >

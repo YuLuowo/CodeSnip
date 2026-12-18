@@ -46,7 +46,7 @@ export function AssistantWorkspace() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-stretch">
-                <div className={cn(mobileTab === "result" ? "flex" : "hidden", "h-[85vh] flex-col lg:order-1 lg:flex")}>
+                <div className={cn(mobileTab === "result" ? "flex" : "hidden", "h-[85vh] min-w-0 flex-col lg:order-1 lg:flex")}>
                     <AssistantPreviewPanel
                         snippets={snippets}
                         reasons={reasons}
@@ -54,7 +54,7 @@ export function AssistantWorkspace() {
                         onActiveIndexChange={setActiveIndex}
                     />
                 </div>
-                <div className={cn(mobileTab === "chat" ? "flex" : "hidden", "h-[85vh] flex-col lg:order-2 lg:flex")}>
+                <div className={cn(mobileTab === "chat" ? "flex" : "hidden", "h-[85vh] min-w-0 flex-col lg:order-2 lg:flex")}>
                     <AssistantChat onResult={handleResult} />
                 </div>
             </div>

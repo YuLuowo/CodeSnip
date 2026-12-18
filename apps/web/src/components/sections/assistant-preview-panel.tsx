@@ -41,7 +41,7 @@ export function AssistantPreviewPanel({ snippets, reasons, activeIndex, onActive
         <Tabs
             value={String(activeIndex)}
             onValueChange={(v) => onActiveIndexChange(Number(v))}
-            className="flex h-full flex-1 flex-col gap-4 overflow-y-auto rounded-lg border p-3 sm:p-4"
+            className="flex h-full w-full min-w-0 flex-1 flex-col gap-4 overflow-y-auto rounded-lg border p-3 sm:p-4"
         >
             <TabsList className="w-full justify-start flex-nowrap overflow-x-auto min-h-8 overflow-y-hidden">
                 {snippets.map((s, i) => (
@@ -57,7 +57,7 @@ export function AssistantPreviewPanel({ snippets, reasons, activeIndex, onActive
             </TabsList>
 
             {snippets.map((s, i) => (
-                <TabsContent key={String(s._id)} value={String(i)} className="flex flex-col gap-4">
+                <TabsContent key={String(s._id)} value={String(i)} className="flex min-w-0 flex-col gap-4">
                     <div className="flex flex-col gap-2">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                             <h3 className="text-lg font-semibold">{s.title}</h3>
@@ -91,7 +91,7 @@ export function AssistantPreviewPanel({ snippets, reasons, activeIndex, onActive
                         </div>
                     )}
 
-                    <CodeBlock code={s.code} language={s.language} maxHeight="420px" />
+                    <CodeBlock code={s.code} language={s.language} maxHeight="420px" className="min-w-0 max-w-full" />
 
                     <Button asChild variant="outline" className="self-start">
                         <Link href={`/snippets/${s._id}`} target="_blank">

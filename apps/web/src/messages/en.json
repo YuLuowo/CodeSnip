@@ -131,7 +131,7 @@
     }
   },
   "Footer": {
-    "title": "Code Snippet",
+    "title": "CodeSnip",
     "desc": "Share What You Build.",
     "copyright": "All rights reserved.",
     "product": {
@@ -143,8 +143,9 @@
     },
     "resources": {
       "title": "Resources",
-      "terms": "Terms of Service",
-      "privacy": "Privacy Policy"
+      "ai_resources": "AI Resources",
+      "assistant": "AI Assistant",
+      "categories": "Categories"
     },
     "social": {
       "title": "Social",
@@ -529,6 +530,8 @@
       "no_results": "No related resource snippets were found. Please try a different keyword.",
       "error": "An error occurred. Please try again later.",
       "login_required": "Please sign in to use the AI Resource Assistant.",
+      "rate_limited": "Guest query limit reached. Please try again later or sign in to continue.",
+      "guest_mode": "Guest preview (public only)",
       "quick_keywords": {
         "improve_ui": "Improve UI",
         "agent": "Agent",

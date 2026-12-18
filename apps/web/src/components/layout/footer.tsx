@@ -1,4 +1,9 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+
+const GITHUB_REPO_URL = "https://github.com/YuLuowo/CodeSnip";
+const DISCORD_CLIENT_ID = process.env.DISCORD_CLIENT_ID ?? "1550780666155630714";
+const DISCORD_INVITE_URL = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&permissions=0&scope=bot%20applications.commands`;
 
 interface MenuItem {
     title: string;
@@ -34,26 +39,27 @@ const Footer = async ({
                 { text: tProduct("explore"), url: "/search?page=1&sort=popular" },
                 { text: tProduct("create"), url: "/snippets/create" },
                 { text: tProduct("my_snippet"), url: "/snippets" },
-                { text: tProduct("docs"), url: "#" },
+                { text: tProduct("docs"), url: `${GITHUB_REPO_URL}#readme` },
             ],
         },
         {
             title: tResources("title"),
             links: [
-                { text: tResources("terms"), url: "#" },
-                { text: tResources("privacy"), url: "#" },
+                { text: tResources("ai_resources"), url: "/ai-resources" },
+                { text: tResources("assistant"), url: "/assistant" },
+                { text: tResources("categories"), url: "/categories" },
             ],
         },
         {
             title: tSocial("title"),
             links: [
-                { text: tSocial("github"), url: "#" },
-                { text: tSocial("discord"), url: "#" },
+                { text: tSocial("github"), url: GITHUB_REPO_URL },
+                { text: tSocial("discord"), url: DISCORD_INVITE_URL },
             ],
         },
     ];
 
-    copyright ??= `© ${new Date().getFullYear()} ImagineYuLuo. ${t("copyright")}`;
+    copyright ??= `© ${new Date().getFullYear()} CodeSnip. ${t("copyright")}`;
 
     return (
         <section className="flex flex-col items-center p-8 border-t">
@@ -61,7 +67,7 @@ const Footer = async ({
                 <footer>
                     <div className="grid grid-cols-2 gap-8 lg:grid-cols-5">
                         <div className="col-span-2 mb-8 lg:mb-0">
-                            <h2 className="text-2xl font-bold">Code Snippet</h2>
+                            <h2 className="text-2xl font-bold">{t("title")}</h2>
                             <p className="mt-4 font-semibold">{tagline}</p>
                         </div>
 
@@ -69,11 +75,20 @@ const Footer = async ({
                             <div key={sectionIdx}>
                                 <h3 className="mb-4 font-bold">{section.title}</h3>
                                 <ul className="text-muted-foreground space-y-4">
-                                    {section.links.map((link, linkIdx) => (
-                                        <li key={linkIdx} className="hover:text-primary font-medium">
-                                            <a href={link.url}>{link.text}</a>
-                                        </li>
-                                    ))}
+                                    {section.links.map((link, linkIdx) => {
+                                        const isExternal = link.url.startsWith("http");
+                                        return (
+                                            <li key={linkIdx} className="hover:text-primary font-medium">
+                                                {isExternal ? (
+                                                    <a href={link.url} target="_blank" rel="noopener noreferrer">
+                                                        {link.text}
+                                                    </a>
+                                                ) : (
+                                                    <Link href={link.url}>{link.text}</Link>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             </div>
                         ))}

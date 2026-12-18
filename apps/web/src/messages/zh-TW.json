@@ -131,7 +131,7 @@
     }
   },
   "Footer": {
-    "title": "Code Snippet",
+    "title": "CodeSnip",
     "desc": "分享你的程式碼",
     "copyright": "版權所有",
     "product": {
@@ -139,12 +139,13 @@
       "explore": "探索 Snippets",
       "create": "建立 Snippet",
       "my_snippet": "我的 Snippets",
-      "docs": "文件"
+      "docs": "專案文件"
     },
     "resources": {
       "title": "資源",
-      "terms": "服務條款",
-      "privacy": "隱私政策"
+      "ai_resources": "AI 資源庫",
+      "assistant": "AI 資源助理",
+      "categories": "分類總覽"
     },
     "social": {
       "title": "社群",
@@ -529,6 +530,8 @@
       "no_results": "查無相關的資源片段，請嘗試其他關鍵字。",
       "error": "系統發生錯誤，請稍後再試。",
       "login_required": "請先登入才能使用 AI 資源助理。",
+      "rate_limited": "訪客查詢次數已達上限，請稍後再試或登入帳號以繼續使用。",
+      "guest_mode": "訪客預覽（僅公開資源）",
       "quick_keywords": {
         "improve_ui": "改善 UI",
         "agent": "代理人",
